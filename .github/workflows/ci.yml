@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Published build is up to date
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::The built site in the repo root is out of date. Run 'npm run build' and commit the result."
+            git status --short
+            exit 1
+          fi
